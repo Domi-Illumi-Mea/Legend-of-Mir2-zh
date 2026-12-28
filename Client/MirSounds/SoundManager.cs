@@ -4,8 +4,8 @@ using NAudio.Wave.SampleProviders;
 
 namespace Client.MirSounds
 {
-    public static class SoundManager
-    {
+    public static class SoundManager    // 声音
+    { 
         private static Dictionary<int, string> _indexList => SoundList.Indexes;
         private static List<KeyValuePair<long, int>> _delayList = new List<KeyValuePair<long, int>>();
         private static Dictionary<int, CachedSound> _cachedOneShots = new Dictionary<int, CachedSound>();
@@ -111,7 +111,7 @@ namespace Client.MirSounds
                 if (sound != null)
                 {
                     _loopingSounds.Add(index, sound);
-                    _loopingSounds[index].Play(Vol);
+                    _loopingSounds[index].Play(Vol); //循环环境音属"游戏声音", 归声音条控制(只有BGM归音乐条)
                 }
             }
             
@@ -129,10 +129,17 @@ namespace Client.MirSounds
         {
             StopMusic();
 
-            if (_indexList.TryGetValue(index, out string value))
+            //与PlaySound一致: 编号不在SoundList.lst时按规则自动构造文件名,
+            //否则地图音乐会静默不播(玩家听到的"背景音乐"其实是环境音效, 导致音量条不区分)
+            if (!_indexList.ContainsKey(index))
             {
-                _music = LoopProvider.TryCreate(index, value, MusicVol, loop);
+                string filename = index > 20000 ?
+                                    string.Format("M{0:0}-{1:0}", (index - 20000) / 10, index % 10) :
+                                    string.Format("{0:000}-{1:0}", index / 10, index % 10);
+                _indexList.Add(index, filename);
             }
+
+            _music = LoopProvider.TryCreate(index, _indexList[index], MusicVol, loop);
         }
 
         public static void StopMusic()
@@ -159,13 +166,16 @@ namespace Client.MirSounds
         {
             if (_OneShots != null)
             {
-                _OneShots.Volume = ScaleVolume(Vol);
+                _OneShots.Volume = ScaleVolume(Vol); //一次性音效归声音条
             }
 
             foreach (int key in _loopingSounds.Keys)
             {
-                _loopingSounds[key].SetVolume(Vol);
+                _loopingSounds[key].SetVolume(Vol); //循环环境音归声音条
             }
+
+            //保险: 无论何种调用路径, BGM(_music)永远只跟音乐条
+            _music?.SetVolume(MusicVol);
         }
 
         private static float ScaleVolume(int volume)

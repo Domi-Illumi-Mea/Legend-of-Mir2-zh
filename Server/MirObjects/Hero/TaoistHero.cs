@@ -1,10 +1,12 @@
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
     public class TaoistHero : HeroObject
     {
         public TaoistHero(CharacterInfo info, PlayerObject owner) : base(info, owner) { }
+        private long PurifyBlockTime;
+        private uint PurifyBlockTargetID;
         protected override bool InAttackRange()
         {
             if (Target.CurrentMap != CurrentMap) return false;
@@ -33,15 +35,20 @@ namespace Server.MirObjects
 
                 if (target.Buffs.Any(b => b.Properties.HasFlag(BuffProperty.Debuff)) || target.PoisonList.Count > 0)
                 {
-                    magic = GetMagic(Spell.Purification);
-                    if (CanUseMagic(magic))
+                    if (Envir.Time >= PurifyBlockTime || PurifyBlockTargetID != target.ObjectID)
                     {
-                        BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
-                        return;
-                    }
-                }
+                        magic = GetMagic(Spell.Purification);
+                        if (CanUseMagic(magic))
+                        {
+                            BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
+                            PurifyBlockTime = Envir.Time + 5000;
+                            PurifyBlockTargetID = target.ObjectID;
+                            return;
+                        }
+                     }
+                 }
 
-                if (target.PercentHealth < 90)
+                if (target.PercentHealth < 50)
                 {
                     magic = GetMagic(Spell.MassHealing);
                     if (CanUseMagic(magic))
@@ -78,6 +85,13 @@ namespace Server.MirObjects
 
                     magic = GetMagic(Spell.UltimateEnhancer);
                     if (CanUseMagic(magic) && item != null && !target.HasBuff(BuffType.UltimateEnhancer))
+                    {
+                        BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
+                        return;
+                    }
+
+                    magic = GetMagic(Spell.EnergyShield);
+                    if (CanUseMagic(magic) && item != null && !target.HasBuff(BuffType.EnergyShield))
                     {
                         BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
                         return;
@@ -132,21 +146,25 @@ namespace Server.MirObjects
                 }
 
                 magic = GetMagic(Spell.SoulFireBall);
-                if (CanUseMagic(magic) && amuletItem != null)
+                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
                 {
                     BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
                     return;
                 }
 
-                magic = GetMagic(Spell.None);
+                magic = GetMagic(Spell.Plague);
+                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
                 {
+                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
                     return;
                 }
-            }
 
-            magic = GetMagic(Spell.None);
-            {
-                return;
+                magic = GetMagic(Spell.PoisonCloud);
+                if (CanUseMagic(magic) && amuletItem != null && poisonItem != null && HasSightOf(Target))
+                {
+                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                    return;
+                }
             }
         }
 
@@ -166,7 +184,6 @@ namespace Server.MirObjects
 
             if (CanCast && NextMagicSpell != Spell.None)
             {
-                if (Target != Owner && !CanAttack) return;
                 Magic(NextMagicSpell, NextMagicDirection, NextMagicTargetID, NextMagicLocation);
                 NextMagicSpell = Spell.None;
             }

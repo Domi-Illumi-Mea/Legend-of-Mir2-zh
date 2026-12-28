@@ -1,6 +1,6 @@
 ﻿namespace Launcher
 {
-    partial class Config
+    partial class Config   //设置面板?
     {
         /// <summary>
         /// Required designer variable.
@@ -106,10 +106,10 @@
             label2.BackColor = Color.Transparent;
             label2.Font = new Font("Calibri", 8.25F);
             label2.ForeColor = Color.Gray;
-            label2.Location = new Point(178, 67);
-            label2.Margin = new Padding(4, 0, 4, 0);
+            label2.Location = new Point(280, 95);
+            label2.Margin = new Padding(6, 0, 6, 0);
             label2.Name = "label2";
-            label2.Size = new Size(54, 13);
+            label2.Size = new Size(80, 21);
             label2.TabIndex = 5;
             label2.Text = "1024x768";
             label2.Click += Res2_pb_Click;
@@ -120,30 +120,32 @@
             label3.BackColor = Color.Transparent;
             label3.Font = new Font("Calibri", 8.25F);
             label3.ForeColor = Color.Gray;
-            label3.Location = new Point(178, 113);
-            label3.Margin = new Padding(4, 0, 4, 0);
+            label3.Location = new Point(280, 160);
+            label3.Margin = new Padding(6, 0, 6, 0);
             label3.Name = "label3";
-            label3.Size = new Size(54, 13);
+            label3.Size = new Size(80, 21);
             label3.TabIndex = 7;
             label3.Text = "1366x768";
             label3.Click += Res3_pb_Click;
             // 
             // Res3_pb
             // 
-            Res3_pb.Location = new Point(157, 113);
-            Res3_pb.Margin = new Padding(4, 3, 4, 3);
+            Res3_pb.Location = new Point(247, 160);
+            Res3_pb.Margin = new Padding(6, 4, 6, 4);
             Res3_pb.Name = "Res3_pb";
-            Res3_pb.Size = new Size(12, 14);
+            Res3_pb.Size = new Size(19, 20);
+            Res3_pb.SizeMode = PictureBoxSizeMode.Zoom;
             Res3_pb.TabIndex = 6;
             Res3_pb.TabStop = false;
             Res3_pb.Click += Res3_pb_Click;
             // 
             // Res2_pb
             // 
-            Res2_pb.Location = new Point(157, 67);
-            Res2_pb.Margin = new Padding(4, 3, 4, 3);
+            Res2_pb.Location = new Point(247, 95);
+            Res2_pb.Margin = new Padding(6, 4, 6, 4);
             Res2_pb.Name = "Res2_pb";
-            Res2_pb.Size = new Size(12, 14);
+            Res2_pb.Size = new Size(19, 20);
+            Res2_pb.SizeMode = PictureBoxSizeMode.Zoom;
             Res2_pb.TabIndex = 4;
             Res2_pb.TabStop = false;
             Res2_pb.Click += Res2_pb_Click;
@@ -155,12 +157,12 @@
             ID_l.Enabled = false;
             ID_l.Font = new Font("Calibri", 9.75F, FontStyle.Italic);
             ID_l.ForeColor = Color.DarkGray;
-            ID_l.Location = new Point(29, 231);
-            ID_l.Margin = new Padding(4, 0, 4, 0);
+            ID_l.Location = new Point(46, 326);
+            ID_l.Margin = new Padding(6, 0, 6, 0);
             ID_l.Name = "ID_l";
-            ID_l.Size = new Size(124, 19);
+            ID_l.Size = new Size(184, 27);
             ID_l.TabIndex = 8;
-            ID_l.Text = "Username";
+            ID_l.Text = "username";
             ID_l.Click += AccountLogin_txt_Click;
             // 
             // Password_l
@@ -170,31 +172,31 @@
             Password_l.Enabled = false;
             Password_l.Font = new Font("Calibri Light", 9.75F, FontStyle.Italic);
             Password_l.ForeColor = Color.DarkGray;
-            Password_l.Location = new Point(29, 263);
-            Password_l.Margin = new Padding(4, 0, 4, 0);
+            Password_l.Location = new Point(46, 371);
+            Password_l.Margin = new Padding(6, 0, 6, 0);
             Password_l.Name = "Password_l";
-            Password_l.Size = new Size(124, 19);
+            Password_l.Size = new Size(184, 27);
             Password_l.TabIndex = 9;
-            Password_l.Text = "Password";
+            Password_l.Text = "password";
             Password_l.Click += AccountPass_txt_Click;
             // 
             // label4
             // 
             label4.AutoSize = true;
             label4.BackColor = Color.Transparent;
-            label4.Location = new Point(261, 35);
-            label4.Margin = new Padding(4, 0, 4, 0);
+            label4.Location = new Point(410, 49);
+            label4.Margin = new Padding(6, 0, 6, 0);
             label4.Name = "label4";
-            label4.Size = new Size(0, 17);
+            label4.Size = new Size(0, 24);
             label4.TabIndex = 10;
             // 
             // AutoStart_pb
             // 
             AutoStart_pb.BackgroundImageLayout = ImageLayout.Center;
-            AutoStart_pb.Location = new Point(23, 181);
-            AutoStart_pb.Margin = new Padding(4, 3, 4, 3);
+            AutoStart_pb.Location = new Point(36, 256);
+            AutoStart_pb.Margin = new Padding(6, 4, 6, 4);
             AutoStart_pb.Name = "AutoStart_pb";
-            AutoStart_pb.Size = new Size(12, 14);
+            AutoStart_pb.Size = new Size(19, 20);
             AutoStart_pb.TabIndex = 11;
             AutoStart_pb.TabStop = false;
             AutoStart_pb.Click += AutoStart_pb_Click;
@@ -205,10 +207,10 @@
             AutoStart_label.BackColor = Color.Transparent;
             AutoStart_label.Font = new Font("Calibri", 8.25F);
             AutoStart_label.ForeColor = Color.Gray;
-            AutoStart_label.Location = new Point(40, 180);
-            AutoStart_label.Margin = new Padding(4, 0, 4, 0);
+            AutoStart_label.Location = new Point(63, 254);
+            AutoStart_label.Margin = new Padding(6, 0, 6, 0);
             AutoStart_label.Name = "AutoStart_label";
-            AutoStart_label.Size = new Size(54, 13);
+            AutoStart_label.Size = new Size(81, 21);
             AutoStart_label.TabIndex = 12;
             AutoStart_label.Text = "Auto start";
             AutoStart_label.Click += AutoStart_pb_Click;
@@ -219,21 +221,21 @@
             Fullscreen_label.BackColor = Color.Transparent;
             Fullscreen_label.Font = new Font("Calibri", 8.25F);
             Fullscreen_label.ForeColor = Color.Gray;
-            Fullscreen_label.Location = new Point(40, 67);
-            Fullscreen_label.Margin = new Padding(4, 0, 4, 0);
+            Fullscreen_label.Location = new Point(63, 95);
+            Fullscreen_label.Margin = new Padding(6, 0, 6, 0);
             Fullscreen_label.Name = "Fullscreen_label";
-            Fullscreen_label.Size = new Size(56, 13);
+            Fullscreen_label.Size = new Size(46, 21);
             Fullscreen_label.TabIndex = 14;
-            Fullscreen_label.Text = "Fullscreen";
+            Fullscreen_label.Text = "全屏";
             Fullscreen_label.Click += Fullscreen_pb_Click;
             // 
             // Fullscreen_pb
             // 
             Fullscreen_pb.BackgroundImageLayout = ImageLayout.Center;
-            Fullscreen_pb.Location = new Point(23, 67);
-            Fullscreen_pb.Margin = new Padding(4, 3, 4, 3);
+            Fullscreen_pb.Location = new Point(36, 95);
+            Fullscreen_pb.Margin = new Padding(6, 4, 6, 4);
             Fullscreen_pb.Name = "Fullscreen_pb";
-            Fullscreen_pb.Size = new Size(12, 14);
+            Fullscreen_pb.Size = new Size(19, 20);
             Fullscreen_pb.TabIndex = 13;
             Fullscreen_pb.TabStop = false;
             Fullscreen_pb.Click += Fullscreen_pb_Click;
@@ -244,22 +246,22 @@
             OnTop_label.BackColor = Color.Transparent;
             OnTop_label.Font = new Font("Calibri", 8.25F);
             OnTop_label.ForeColor = Color.Gray;
-            OnTop_label.Location = new Point(40, 128);
-            OnTop_label.Margin = new Padding(4, 0, 4, 0);
+            OnTop_label.Location = new Point(63, 181);
+            OnTop_label.Margin = new Padding(6, 0, 6, 0);
             OnTop_label.Name = "OnTop_label";
-            OnTop_label.Size = new Size(72, 13);
+            OnTop_label.Size = new Size(100, 21);
             OnTop_label.TabIndex = 16;
-            OnTop_label.Text = "Always on top";
+            OnTop_label.Text = "总是在最前";
             OnTop_label.Click += OnTop_pb_Click;
             // 
             // OnTop_pb
             // 
-            OnTop_pb.BackgroundImageLayout = ImageLayout.Center;
+            OnTop_pb.BackgroundImageLayout = ImageLayout.Zoom;
             OnTop_pb.Image = Client.Resources.Images.Config_Check_Off1;
-            OnTop_pb.Location = new Point(23, 128);
-            OnTop_pb.Margin = new Padding(4, 3, 4, 3);
+            OnTop_pb.Location = new Point(36, 181);
+            OnTop_pb.Margin = new Padding(6, 4, 6, 4);
             OnTop_pb.Name = "OnTop_pb";
-            OnTop_pb.Size = new Size(12, 14);
+            OnTop_pb.Size = new Size(19, 20);
             OnTop_pb.TabIndex = 15;
             OnTop_pb.TabStop = false;
             OnTop_pb.Click += OnTop_pb_Click;
@@ -270,22 +272,23 @@
             FPScap_label.BackColor = Color.Transparent;
             FPScap_label.Font = new Font("Calibri", 8.25F);
             FPScap_label.ForeColor = Color.Gray;
-            FPScap_label.Location = new Point(40, 95);
-            FPScap_label.Margin = new Padding(4, 0, 4, 0);
+            FPScap_label.Location = new Point(63, 134);
+            FPScap_label.Margin = new Padding(6, 0, 6, 0);
             FPScap_label.Name = "FPScap_label";
-            FPScap_label.Size = new Size(42, 13);
+            FPScap_label.Size = new Size(63, 21);
             FPScap_label.TabIndex = 18;
             FPScap_label.Text = "FPS cap";
             FPScap_label.Click += FPScap_pb_Click;
             // 
             // FPScap_pb
             // 
-            FPScap_pb.BackgroundImageLayout = ImageLayout.Center;
+            FPScap_pb.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            FPScap_pb.BackgroundImageLayout = ImageLayout.Stretch;
             FPScap_pb.Image = Client.Resources.Images.Config_Check_Off1;
-            FPScap_pb.Location = new Point(23, 96);
-            FPScap_pb.Margin = new Padding(4, 3, 4, 3);
+            FPScap_pb.Location = new Point(36, 136);
+            FPScap_pb.Margin = new Padding(0);
             FPScap_pb.Name = "FPScap_pb";
-            FPScap_pb.Size = new Size(12, 14);
+            FPScap_pb.Size = new Size(19, 20);
             FPScap_pb.TabIndex = 17;
             FPScap_pb.TabStop = false;
             FPScap_pb.Click += FPScap_pb_Click;
@@ -294,10 +297,10 @@
             // 
             CleanFiles_pb.BackgroundImageLayout = ImageLayout.Center;
             CleanFiles_pb.Image = Client.Resources.Images.CheckF_Base2;
-            CleanFiles_pb.Location = new Point(23, 295);
-            CleanFiles_pb.Margin = new Padding(4, 3, 4, 3);
+            CleanFiles_pb.Location = new Point(36, 416);
+            CleanFiles_pb.Margin = new Padding(6, 4, 6, 4);
             CleanFiles_pb.Name = "CleanFiles_pb";
-            CleanFiles_pb.Size = new Size(67, 26);
+            CleanFiles_pb.Size = new Size(105, 37);
             CleanFiles_pb.TabIndex = 19;
             CleanFiles_pb.TabStop = false;
             CleanFiles_pb.Click += CleanFiles_pb_Click;
@@ -310,10 +313,10 @@
             // 
             pictureBox6.BackColor = Color.Transparent;
             pictureBox6.Image = Client.Resources.Images.textboxes;
-            pictureBox6.Location = new Point(23, 224);
-            pictureBox6.Margin = new Padding(4, 3, 4, 3);
+            pictureBox6.Location = new Point(36, 316);
+            pictureBox6.Margin = new Padding(6, 4, 6, 4);
             pictureBox6.Name = "pictureBox6";
-            pictureBox6.Size = new Size(137, 65);
+            pictureBox6.Size = new Size(205, 92);
             pictureBox6.TabIndex = 20;
             pictureBox6.TabStop = false;
             // 
@@ -323,12 +326,13 @@
             label9.BackColor = Color.Transparent;
             label9.Font = new Font("Calibri", 9F);
             label9.ForeColor = Color.White;
-            label9.Location = new Point(23, 48);
-            label9.Margin = new Padding(4, 0, 4, 0);
+            label9.Location = new Point(36, 68);
+            label9.Margin = new Padding(6, 0, 6, 0);
             label9.Name = "label9";
-            label9.Size = new Size(55, 14);
+            label9.Size = new Size(46, 22);
             label9.TabIndex = 21;
-            label9.Text = "Graphics";
+            label9.Text = "窗口";
+            label9.Click += label9_Click;
             // 
             // label10
             // 
@@ -336,12 +340,12 @@
             label10.BackColor = Color.Transparent;
             label10.Font = new Font("Calibri", 9F);
             label10.ForeColor = Color.White;
-            label10.Location = new Point(157, 48);
-            label10.Margin = new Padding(4, 0, 4, 0);
+            label10.Location = new Point(247, 68);
+            label10.Margin = new Padding(6, 0, 6, 0);
             label10.Name = "label10";
-            label10.Size = new Size(66, 14);
+            label10.Size = new Size(64, 22);
             label10.TabIndex = 22;
-            label10.Text = "Resolution";
+            label10.Text = "分辨率";
             // 
             // label11
             // 
@@ -349,10 +353,10 @@
             label11.BackColor = Color.Transparent;
             label11.Font = new Font("Calibri", 9F);
             label11.ForeColor = Color.White;
-            label11.Location = new Point(20, 164);
-            label11.Margin = new Padding(4, 0, 4, 0);
+            label11.Location = new Point(31, 232);
+            label11.Margin = new Padding(6, 0, 6, 0);
             label11.Name = "label11";
-            label11.Size = new Size(39, 14);
+            label11.Size = new Size(53, 22);
             label11.TabIndex = 23;
             label11.Text = "Game";
             // 
@@ -362,10 +366,10 @@
             label12.BackColor = Color.Transparent;
             label12.Font = new Font("Calibri", 8.25F);
             label12.ForeColor = Color.Gray;
-            label12.Location = new Point(20, 206);
-            label12.Margin = new Padding(4, 0, 4, 0);
+            label12.Location = new Point(31, 291);
+            label12.Margin = new Padding(6, 0, 6, 0);
             label12.Name = "label12";
-            label12.Size = new Size(80, 13);
+            label12.Size = new Size(117, 21);
             label12.TabIndex = 24;
             label12.Text = "Account details";
             // 
@@ -375,20 +379,21 @@
             label5.BackColor = Color.Transparent;
             label5.Font = new Font("Calibri", 8.25F);
             label5.ForeColor = Color.Gray;
-            label5.Location = new Point(178, 91);
-            label5.Margin = new Padding(4, 0, 4, 0);
+            label5.Location = new Point(280, 128);
+            label5.Margin = new Padding(6, 0, 6, 0);
             label5.Name = "label5";
-            label5.Size = new Size(54, 13);
+            label5.Size = new Size(80, 21);
             label5.TabIndex = 26;
             label5.Text = "1280x800";
             // 
             // Res4_pb
             // 
             Res4_pb.Image = Client.Resources.Images.Radio_Unactive;
-            Res4_pb.Location = new Point(157, 91);
-            Res4_pb.Margin = new Padding(4, 3, 4, 3);
+            Res4_pb.Location = new Point(247, 128);
+            Res4_pb.Margin = new Padding(6, 4, 6, 4);
             Res4_pb.Name = "Res4_pb";
-            Res4_pb.Size = new Size(12, 14);
+            Res4_pb.Size = new Size(19, 20);
+            Res4_pb.SizeMode = PictureBoxSizeMode.Zoom;
             Res4_pb.TabIndex = 25;
             Res4_pb.TabStop = false;
             Res4_pb.Click += Res4_pb_Click;
@@ -399,32 +404,33 @@
             label1.BackColor = Color.Transparent;
             label1.Font = new Font("Calibri", 8.25F);
             label1.ForeColor = Color.Gray;
-            label1.Location = new Point(178, 137);
-            label1.Margin = new Padding(4, 0, 4, 0);
+            label1.Location = new Point(280, 193);
+            label1.Margin = new Padding(6, 0, 6, 0);
             label1.Name = "label1";
-            label1.Size = new Size(60, 13);
+            label1.Size = new Size(89, 21);
             label1.TabIndex = 27;
             label1.Text = "1920x1080";
             // 
             // Res5_pb
             // 
             Res5_pb.Image = Client.Resources.Images.Radio_Unactive;
-            Res5_pb.Location = new Point(157, 137);
-            Res5_pb.Margin = new Padding(4, 3, 4, 3);
+            Res5_pb.Location = new Point(247, 193);
+            Res5_pb.Margin = new Padding(6, 4, 6, 4);
             Res5_pb.Name = "Res5_pb";
-            Res5_pb.Size = new Size(12, 14);
+            Res5_pb.Size = new Size(19, 20);
+            Res5_pb.SizeMode = PictureBoxSizeMode.Zoom;
             Res5_pb.TabIndex = 28;
             Res5_pb.TabStop = false;
             Res5_pb.Click += Res5_pb_Click;
             // 
             // Config
             // 
-            AutoScaleDimensions = new SizeF(7F, 17F);
+            AutoScaleDimensions = new SizeF(11F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Black;
             BackgroundImage = Client.Resources.Images.Config_Base1;
-            BackgroundImageLayout = ImageLayout.Center;
-            ClientSize = new Size(257, 357);
+            BackgroundImageLayout = ImageLayout.Zoom;
+            ClientSize = new Size(431, 561);
             Controls.Add(Res5_pb);
             Controls.Add(label1);
             Controls.Add(label5);
@@ -454,7 +460,7 @@
             Controls.Add(pictureBox6);
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.None;
-            Margin = new Padding(4, 3, 4, 3);
+            Margin = new Padding(6, 4, 6, 4);
             Name = "Config";
             Opacity = 0.94D;
             ShowIcon = false;

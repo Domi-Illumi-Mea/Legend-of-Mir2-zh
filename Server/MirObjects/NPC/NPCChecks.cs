@@ -17,6 +17,7 @@
     public enum CheckType
     {
         IsAdmin,
+        CanGetBattleReward,
         Level,
         CheckItem,
         CheckGold,
@@ -65,6 +66,10 @@
         CheckHeroItem,
         HasGT,
         CheckBuff,
-        CheckMapLight
+        CheckMapLight,
+        HasHero,
+        // [T3副本系统]
+        CheckInstance,
+        CheckInstanceMon,
     }
 }

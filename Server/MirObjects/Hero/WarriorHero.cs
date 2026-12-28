@@ -1,4 +1,4 @@
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirObjects
@@ -50,6 +50,17 @@ namespace Server.MirObjects
 
             if (HasMagic(Spell.FlamingSword) && Envir.Time > FlamingSwordTime)
                 SpellToggle(Spell.FlamingSword, SpellToggleState.True);
+
+            if (HasMagic(Spell.TwinDrakeBlade))
+                SpellToggle(Spell.TwinDrakeBlade, SpellToggleState.True);
+
+            UserMagic magic;
+            magic = GetMagic(Spell.SlashingBurst);
+            if (CanUseMagic(magic))
+            {
+                BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                return;
+            }
         }
         protected override void Attack()
         {
@@ -63,10 +74,13 @@ namespace Server.MirObjects
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
                 var behindEnemyLocation = Functions.PointMove(Target.CurrentLocation, Direction, 1);
-                var thrustCell = CurrentMap.GetCell(behindEnemyLocation);
                 bool ThrustObject = false;
 
-                if (thrustCell.Objects != null && thrustCell.Objects.Count != 0) ThrustObject = true;
+                if (CurrentMap.ValidPoint(behindEnemyLocation))
+                {
+                    var thrustCell = CurrentMap.GetCell(behindEnemyLocation);
+                    if (thrustCell.Objects != null && thrustCell.Objects.Count != 0) ThrustObject = true;
+                }
 
                 Spell spell = Spell.None;
 

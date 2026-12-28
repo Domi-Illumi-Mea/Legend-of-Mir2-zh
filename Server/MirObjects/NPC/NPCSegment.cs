@@ -218,6 +218,17 @@ namespace Server.MirObjects
                     CheckList.Add(new NPCChecks(CheckType.IsAdmin));
                     break;
 
+                //英雄系统: HASHERO (玩家已创建英雄则通过)
+                case "HASHERO":
+                    CheckList.Add(new NPCChecks(CheckType.HasHero));
+                    break;
+
+                //战场系统: CANGETBATTLEREWARD 1(胜方) / 0(败方)
+                case "CANGETBATTLEREWARD":
+                    if (parts.Length < 2) return;
+                    CheckList.Add(new NPCChecks(CheckType.CanGetBattleReward, parts[1]));
+                    break;
+
                 case "CHECKPKPOINT":
                     if (parts.Length < 3) return;
 
@@ -458,10 +469,24 @@ namespace Server.MirObjects
                     acts.Add(new NPCActions(ActionType.Move, parts[1], tempx, tempy));
                     break;
 
-                case "INSTANCEMOVE":
-                    if (parts.Length < 5) return;
+                //战场系统(勇猛的战场): 纯服务端实现, 见 MirEnvir\BattleField.cs
+                case "加入战场":
+                    acts.Add(new NPCActions(ActionType.BattleJoin));
+                    break;
+                case "退出战场":
+                    acts.Add(new NPCActions(ActionType.BattleLeave));
+                    break;
+                case "领取战场奖励":
+                    acts.Add(new NPCActions(ActionType.BattleClaimReward));
+                    break;
 
-                    acts.Add(new NPCActions(ActionType.InstanceMove, parts[1], parts[2], parts[3], parts[4]));
+                case "INSTANCEMOVE":
+                    // [T3副本修复] 兼容4参数(INSTANCEMOVE 地图 X Y)和5参数(INSTANCEMOVE 地图 实例号 X Y)
+                    if (parts.Length < 4) return;
+                    if (parts.Length == 4)
+                        acts.Add(new NPCActions(ActionType.InstanceMove, parts[1], "1", parts[2], parts[3]));
+                    else
+                        acts.Add(new NPCActions(ActionType.InstanceMove, parts[1], parts[2], parts[3], parts[4]));
                     break;
 
                 case "GIVEGOLD":
@@ -849,6 +874,33 @@ namespace Server.MirObjects
                     acts.Add(new NPCActions(ActionType.BreakTimeRecall));
                     break;
 
+                #region [T3副本系统] CREATEMAPINSTANCE / CHECKINSTANCE / REMOVEINSTANCE / CHECKINSTANCEMON / INSTANCEMONGEN
+                case "CREATEMAPINSTANCE":
+                    if (parts.Length < 3) return;
+                    acts.Add(new NPCActions(ActionType.CreateInstance, parts[1], parts[2]));
+                    break;
+
+                case "CHECKINSTANCE":
+                    if (parts.Length < 2) return;
+                    CheckList.Add(new NPCChecks(CheckType.CheckInstance, parts[1]));
+                    break;
+
+                case "REMOVEINSTANCE":
+                    if (parts.Length < 2) return;
+                    acts.Add(new NPCActions(ActionType.RemoveInstance, parts[1]));
+                    break;
+
+                case "CHECKINSTANCEMON":
+                    if (parts.Length < 5) return;
+                    CheckList.Add(new NPCChecks(CheckType.CheckInstanceMon, parts[1], parts[2], parts[3], parts[4]));
+                    break;
+
+                case "INSTANCEMONGEN":
+                    if (parts.Length < 6) return;
+                    acts.Add(new NPCActions(ActionType.InstanceMongen, parts[1], parts[2], parts[3], parts[4], parts[5]));
+                    break;
+                #endregion
+
                 case "DELAYGOTO":
                     if (parts.Length < 3) return;
 
@@ -1157,6 +1209,10 @@ namespace Server.MirObjects
                     acts.Add(new NPCActions(ActionType.ReviveHero));
                     break;
 
+                case "HEROHUMUP":
+                    acts.Add(new NPCActions(ActionType.HeroAscend));
+                    break;
+
                 case "SEALHERO":
                     acts.Add(new NPCActions(ActionType.SealHero));
                     break;
@@ -1296,6 +1352,10 @@ namespace Server.MirObjects
 
             switch (innerMatch)
             {
+                case "BATTLE()":
+                    //战场系统: $BATTLE(0)战况 (1)红方战报 (2)蓝方战报
+                    newValue = Server.MirEnvir.BattleField.BattleText(oneValMatch.Success ? oneValMatch.Groups[2].Captures[0].Value : "0");
+                    break;
                 case "MONSTERCOUNT()":
                     Map map = Envir.GetMapByNameAndInstance(oneValMatch.Groups[2].Captures[0].Value.ToUpper());
                     newValue = map == null ? "N/A" : map.MonsterCount.ToString();
@@ -1761,6 +1821,24 @@ namespace Server.MirObjects
                         failed = string.IsNullOrEmpty(checkValue) || globalLight != checkValue;
                         break;
 
+                    #region [T3副本系统] CheckInstance / CheckInstanceMon
+                    case CheckType.CheckInstance:
+                        failed = !Envir.HasScriptInstance(param[0]);
+                        break;
+
+                    case CheckType.CheckInstanceMon:
+                        // param[0]=比较符 param[1]=数量 param[2]=地图名 param[3]=怪名
+                        if (!int.TryParse(param[1], out tempInt))
+                        {
+                            failed = true;
+                            break;
+                        }
+                        int monCount = Envir.CountScriptInstanceMon(param[2], param[3]);
+                        if (monCount < 0) { failed = true; break; }
+                        failed = !Compare(param[0], monCount, tempInt);
+                        break;
+                    #endregion
+
                     case CheckType.CheckHum:
                         if (!int.TryParse(param[1], out tempInt) || !int.TryParse(param[3], out tempInt2))
                         {
@@ -2121,6 +2199,15 @@ namespace Server.MirObjects
                         }
                         break;
 
+                    case CheckType.CanGetBattleReward:
+                        if (param.Count < 1 || (param[0] != "1" && param[0] != "0"))
+                        {
+                            failed = true;
+                            break;
+                        }
+                        failed = !Server.MirEnvir.BattleField.CanClaim(player, param[0] == "1");
+                        break;
+
                     case CheckType.CheckGold:
                         if (!uint.TryParse(param[1], out tempUint))
                         {
@@ -2287,6 +2374,11 @@ namespace Server.MirObjects
 
                     case CheckType.IsAdmin:
                         failed = !player.IsGM;
+                        break;
+
+                    //英雄系统: HASHERO (玩家已创建英雄则通过)
+                    case CheckType.HasHero:
+                        failed = !player.HasHero;
                         break;
 
                     case CheckType.CheckPkPoint:
@@ -3041,6 +3133,37 @@ namespace Server.MirObjects
                             }
                         }
                         break;
+
+                    #region [T3副本系统] CreateInstance / RemoveInstance / InstanceMongen
+                    case ActionType.CreateInstance:
+                        if (!int.TryParse(param[1], out tempInt)) return;
+                        Envir.CreateScriptInstance(param[0], tempInt);
+                        break;
+
+                    case ActionType.RemoveInstance:
+                        Envir.RemoveScriptInstance(param[0]);
+                        break;
+
+                    case ActionType.InstanceMongen:
+                        // param[0]=地图名 param[1]=怪名 param[2]=数量 param[3]=X param[4]=Y
+                        {
+                            Map instMap = Envir.GetScriptInstance(param[0]);
+                            if (instMap == null) return;
+                            var monInfoIM = Envir.GetMonsterInfo(param[1]);
+                            if (monInfoIM == null) return;
+                            if (!byte.TryParse(param[2], out byte cntIM)) return;
+                            if (!int.TryParse(param[3], out int mxIM) || !int.TryParse(param[4], out int myIM)) return;
+                            for (int j = 0; j < cntIM; j++)
+                            {
+                                MonsterObject monsterIM = MonsterObject.GetMonster(monInfoIM);
+                                if (monsterIM == null) return;
+                                monsterIM.Direction = 0;
+                                monsterIM.ActionTime = Envir.Time + 1000;
+                                monsterIM.Spawn(instMap, new Point(mxIM, myIM));
+                            }
+                        }
+                        break;
+                    #endregion
                 }
             }
         }
@@ -3087,13 +3210,28 @@ namespace Server.MirObjects
                         }
                         break;
 
+                    case ActionType.BattleJoin:
+                        Server.MirEnvir.BattleField.Join(player);
+                        break;
+
+                    case ActionType.BattleLeave:
+                        Server.MirEnvir.BattleField.Leave(player);
+                        break;
+
+                    case ActionType.BattleClaimReward:
+                        Server.MirEnvir.BattleField.Claim(player);
+                        break;
+
                     case ActionType.InstanceMove:
                         {
                             if (!int.TryParse(param[1], out int instanceId)) return;
                             if (!int.TryParse(param[2], out int x)) return;
                             if (!int.TryParse(param[3], out int y)) return;
 
-                            var targetmap = Envir.GetMapByNameAndInstance(param[0], instanceId);
+                            // [T3副本修复] 优先用脚本实例追踪器找副本地图, 找不到再走原逻辑
+                            var targetmap = Envir.GetScriptInstance(param[0]);
+                            if (targetmap == null)
+                                targetmap = Envir.GetMapByNameAndInstance(param[0], instanceId);
                             if (targetmap == null) return;
                             player.Teleport(targetmap, new Point(x, y));
                         }
@@ -4622,10 +4760,13 @@ namespace Server.MirObjects
                             }
                         }
                         break;
-                    case ActionType.ReviveHero:
-                        player.ReviveHero();
-                        break;
-                    case ActionType.SealHero:
+                case ActionType.ReviveHero:
+                    player.ReviveHero();
+                    break;
+                case ActionType.HeroAscend:
+                    player.HeroAscend();
+                    break;
+                case ActionType.SealHero:
                         player.SealHero();
                         break;
                     case ActionType.DeleteHero:

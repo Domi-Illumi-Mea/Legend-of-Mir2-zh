@@ -1,10 +1,10 @@
-using System;
-using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects.Monsters;
-using System.Diagnostics.Eventing.Reader;
 using Shared;
+using System;
+using System.Diagnostics.Eventing.Reader;
+using System.Drawing;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -391,7 +391,8 @@ namespace Server.MirObjects
                 case 175:
                     return new ChieftainArcher(info);
 
-                //case 176: ChieftainSword
+                case 176:                              // 弦月门战士ai ← 替换注释桩
+                    return new ChieftainSword(info);   // 
 
                 case 177:
                     return new FrozenKnight(info);
@@ -453,7 +454,14 @@ namespace Server.MirObjects
                 case 203:
                     return new GlacierWarrior(info);
 
+                case 204:                              // 金胜战士ai
+                    return new JinshengWarrior(info);  // ←
 
+                case 205:                              // 阳龙王ai
+                    return new MasterYangDragon(info); //
+
+                case 224:                              // [AI-Claude 2026-08-29] 数据驱动通用ai 配方见Envir\MonsterConfigs\<怪名>.ini
+                    return new ConfiguredMonster(info); 
 
                 case 210:
                     return new HoodedSummonerScrolls(info);
@@ -485,8 +493,33 @@ namespace Server.MirObjects
                 case 223:
                     return new SepHighArcher(info); //TODO
 
-                case 255://Skill 
+                case 255://Skill
                     return new StoneTrap(info);
+
+                // [AI 230/231/232] 道士召唤宠物: 风灵(615) 5x5弹道AOE / 幻灵(616) 7x7自身AOE / 上古神谕(415) 复用风灵弹道类
+                case 230:
+                case 232:
+                    return new WindSpiritPet(info);
+                case 231:
+                    return new PhantomSpiritPet(info);
+
+                //korean wdragon coast monsters (korean AI values remapped to free byte slots: 621->225 622->234 624->226 626->227 627->228 637->229 971->233)
+                case 225:
+                    return new Mon621N(info);
+                case 226:
+                    return new Mon624B(info);
+                case 227:
+                    return new Mon626N(info);
+                case 228:
+                    return new Mon432P(info);
+                case 229:
+                    return new Mon637B(info);
+                case 233:
+                    return new Tree(info);
+                case 234:
+                    return new Mon622N(info);
+                case 235:
+                    return new NoMoveMonster(info);
 
                 default:
                     return new MonsterObject(info);
@@ -599,12 +632,12 @@ namespace Server.MirObjects
                 }
             }
         }
-        public const int RegenDelay = 10000, EXPOwnerDelay = 5000, AloneDelay = 3000, SearchDelay = 3000, RoamDelay = 1000, HealDelay = 600, RevivalDelay = 2000;
-        public long ActionTime, MoveTime, AttackTime, RegenTime, DeadTime, AloneTime, SearchTime, RoamTime, HealTime;
+        public const int RegenDelay = 10000, EXPOwnerDelay = 5000, SearchDelay = 3000, RoamDelay = 1000, HealDelay = 600, RevivalDelay = 2000;
+        public long ActionTime, MoveTime, AttackTime, RegenTime, DeadTime, SearchTime, RoamTime, HealTime;
         public long ShockTime, RageTime, HallucinationTime;
         public bool BindingShotCenter, PoisonStopRegen = true;
 
-        protected bool Alone = false, Stacking = false;
+        protected bool Stacking = false;
 
         public byte PetLevel;
         public uint PetExperience;
@@ -983,12 +1016,13 @@ namespace Server.MirObjects
             {
                 EXPOwner.WinExp(Experience, Level);
 
-                if (EXPOwner.Race != ObjectType.Hero)
-                {
-                    PlayerObject playerObj = (PlayerObject)EXPOwner;
-                    playerObj.CheckGroupQuestKill(Info);
-                }
+                //英雄拿到归属时, 任务击杀计数记到英雄主人(玩家)头上, 否则带英雄打怪杀怪任务不涨进度
+                PlayerObject creditPlayer = EXPOwner.Race == ObjectType.Hero ? ((HeroObject)EXPOwner).Owner : (PlayerObject)EXPOwner;
 
+                if (creditPlayer != null && creditPlayer.Node != null)
+                {
+                    creditPlayer.CheckGroupQuestKill(Info);
+                }
             }
 
             if (Respawn != null)
@@ -1233,9 +1267,6 @@ namespace Server.MirObjects
         {
             long time = Envir.Time + 2000;
 
-            if (AloneTime < time && AloneTime > Envir.Time)
-                time = AloneTime;
-
             if (DeadTime < time && DeadTime > Envir.Time)
                 time = DeadTime;
 
@@ -1360,17 +1391,14 @@ namespace Server.MirObjects
             Target = null;
             PMode = PetMode.Both;
 
-            // Only teleport if needed
-            if (CurrentMap != Master.CurrentMap)
-            {
-                if (!Teleport(Master.CurrentMap, Master.Back))
-                    Teleport(Master.CurrentMap, Master.CurrentLocation);
+            // Recall pet to master's side (same map or cross map, any distance)
+            if (!Teleport(Master.CurrentMap, Master.Back))
+                Teleport(Master.CurrentMap, Master.CurrentLocation);
 
-                // Only show message if returning from frozen/waiting state
-                if (wasFrozen)
-                {
-                    Master.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HasReturnedToYourSide,Name), ChatType.System);
-                }
+            // Only show message if returning from frozen/waiting state
+            if (wasFrozen)
+            {
+                Master.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HasReturnedToYourSide, Name), ChatType.System);
             }
         }
         protected virtual void CompleteAttack(IList<object> data)
@@ -1720,46 +1748,11 @@ namespace Server.MirObjects
                 }
             }
 
-            CheckAlone();
+            ProcessStacking();
 
-            if (!Alone || Settings.MonsterProcessWhenAlone)
-            {
-                ProcessStacking();
-
-                ProcessSearch();
-                ProcessRoam();
-                ProcessTarget();
-            }
-        }
-
-        protected virtual void CheckAlone()
-        {
-            if (Envir.Time < AloneTime) return;
-
-            AloneTime = Envir.Time + AloneDelay;
-
-            if (Route.Count > 0)
-            {
-                Alone = false;
-                return;
-            }
-
-            if (CurrentMap.Players.Count == 0)
-            {
-                Alone = true;
-                return;
-            }
-
-            for (int i = 0; i < CurrentMap.Players.Count; i++)
-            {
-                if (Functions.InRange(CurrentLocation, CurrentMap.Players[i].CurrentLocation, Globals.DataRange * 2))
-                {
-                    Alone = false;
-                    return;
-                }
-            }
-
-            Alone = true;
+            ProcessSearch();
+            ProcessRoam();
+            ProcessTarget();
         }
 
         protected virtual void ProcessStacking()
@@ -1806,9 +1799,10 @@ namespace Server.MirObjects
             if (Envir.Time < SearchTime) return;
             if (Master != null && (Master.PMode == PetMode.MoveOnly || Master.PMode == PetMode.None || Master.PMode == PetMode.FocusMasterTarget)) return;
 
-            SearchTime = Envir.Time + SearchDelay;
+            //宠物搜索更快(1秒 vs 普通怪3秒), 且没目标时必搜(去掉33%随机)
+            SearchTime = Envir.Time + (Master != null ? 1000 : SearchDelay);
 
-            if (Target == null || Envir.Random.Next(3) == 0)
+            if (Target == null || (Master == null && Envir.Random.Next(3) == 0))
                 FindTarget();
         }
 
@@ -1826,7 +1820,7 @@ namespace Server.MirObjects
 
             RoamTime = Envir.Time + RoamDelay;
 
-            if (Envir.Random.Next(10) != 0) return;
+            if (Envir.Random.Next(10) != 0) return; //原版设计: 90%待机 防止无目标乱走
 
             switch (Envir.Random.Next(3)) //Face Walk
             {
@@ -3712,9 +3706,10 @@ namespace Server.MirObjects
             }
         }
 
-        protected virtual void HalfmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility)
+        protected virtual bool HalfmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility)
         {
             MirDirection dir = Functions.PreviousDir(Direction);
+            bool attacked = false;
 
             for (int i = 0; i < 4; i++)
             {
@@ -3734,9 +3729,11 @@ namespace Server.MirObjects
 
                     DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
                     ActionList.Add(action);
+                    attacked = true;
                     break;
                 }
             }
+            return attacked;
         }
 
         // Sanjian
@@ -3766,8 +3763,14 @@ namespace Server.MirObjects
                 }
             }
         }
-        protected virtual void JumpBack(int distance)
+        protected virtual void JumpBack(int distance, bool random = false)
         {
+            if (distance < 1 || distance > 5)
+                return;
+
+            if (random && distance > 1)
+                distance = Envir.Random.Next(1, distance + 1);
+
             MirDirection jumpDir = Functions.ReverseDirection(Direction);
 
             Point location = new Point();
@@ -3790,6 +3793,306 @@ namespace Server.MirObjects
             }
 
             Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = distance });
+        }
+
+        protected virtual bool LineCharge(int distance, bool broadcast = false)
+        {
+            if (CurrentMap == null || Target == null || Target.Dead)
+                return false;
+
+            if (Target.CurrentMap != CurrentMap)
+                return false;
+
+            if (distance <= 1 || distance > Info.ViewRange)
+                return false;
+
+            Point start = CurrentLocation;
+            Point target = Target.CurrentLocation;
+
+            int dx = target.X - start.X;
+            int dy = target.Y - start.Y;
+
+            MirDirection direction;
+
+            if (dx == 0)
+            {
+                if (dy == 0)
+                    return false;
+
+                direction = dy < 0 ? MirDirection.Up : MirDirection.Down;
+            }
+            else if (dy == 0)
+            {
+                direction = dx < 0 ? MirDirection.Left : MirDirection.Right;
+            }
+            else if (Math.Abs(dx) == Math.Abs(dy))
+            {
+                if (dx < 0)
+                    direction = dy < 0 ? MirDirection.UpLeft : MirDirection.DownLeft;
+                else
+                    direction = dy < 0 ? MirDirection.UpRight : MirDirection.DownRight;
+            }
+            else
+            {
+                return false;
+            }
+
+            int targetDistance = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            int chargeDistance = Math.Min(distance, targetDistance - 1);
+
+            if (chargeDistance < 1)
+                return false;
+
+            Point location = start;
+
+            for (int i = 0; i < chargeDistance; i++)
+            {
+                location = Functions.PointMove(location, direction, 1);
+
+                if (!CurrentMap.CanJump(location))
+                    return false;
+            }
+
+            location = start;
+
+            for (int i = 0; i < chargeDistance; i++)
+            {
+                Point nextLocation = Functions.PointMove(location, direction, 1);
+
+                CurrentMap.GetCell(location).Remove(this);
+                RemoveObjects(direction, 1);
+
+                location = nextLocation;
+                CurrentLocation = location;
+
+                CurrentMap.GetCell(location).Add(this);
+                AddObjects(direction, 1);
+            }
+
+            Direction = direction;
+            if (broadcast)
+                Broadcast(new S.ObjectDashAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Distance = chargeDistance });
+            return true;
+        }
+
+        protected virtual bool SinglePullAttack(int damage, DefenceType type = DefenceType.AC, int delay = 500, int pullDistance = 3, bool levelLimit = true)
+        {
+            if (damage <= 0 || Target == null || Target.Dead || CurrentMap == null || Target.CurrentMap != CurrentMap)
+                return false;
+
+            int maxDistance = Math.Min(pullDistance, Info.ViewRange);
+
+            if (maxDistance < 2)
+                return false;
+
+            if (levelLimit && Target.Level > Level + 5)
+                return false;
+
+            Point start = CurrentLocation;
+            Point target = Target.CurrentLocation;
+
+            int dx = target.X - start.X;
+            int dy = target.Y - start.Y;
+
+            if (dx == 0 && dy == 0)
+                return false;
+
+            int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
+
+            if (distance < 2 || distance > maxDistance)
+                return false;
+
+            int actualPullDistance = distance - 1;
+
+            MirDirection direction = Functions.DirectionFromPoint(target, start);
+
+            Point destination = Functions.PointMove(target, direction, actualPullDistance);
+
+            if (!CurrentMap.ValidPoint(destination))
+                return false;
+
+            Point location = target;
+
+            for (int i = 1; i <= actualPullDistance; i++)
+            {
+                location = Functions.PointMove(location, direction, 1);
+
+                if (!CurrentMap.ValidPoint(location) || !CurrentMap.CanJump(location))
+                    return false;
+            }
+
+            if (Target.Pushed(this, direction, actualPullDistance) <= 0)
+                return false;
+
+            AttackTime = Envir.Time + AttackSpeed + 300;
+
+            ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + Math.Max(0, delay), Target, damage, type));
+
+            return true;
+        }
+
+        protected virtual bool SpawnSlaves(MonsterInfo info, int maxCount = 0, bool maintainCount = false)
+        {
+            if (info == null || CurrentMap == null || maxCount < 1 || maxCount > 5)
+                return false;
+
+            int currentCount = 0;
+
+            for (int i = SlaveList.Count - 1; i >= 0; i--)
+            {
+                MonsterObject mob = SlaveList[i];
+
+                if (mob == null || mob.Dead || mob.CurrentMap == null)
+                {
+                    SlaveList.RemoveAt(i);
+                    continue;
+                }
+
+                if (mob.Info == info)
+                    currentCount++;
+            }
+
+            int spawnCount;
+
+            if (maintainCount)
+            {
+                spawnCount = maxCount - currentCount;
+
+                if (spawnCount <= 0)
+                    return false;
+            }
+            else
+            {
+                spawnCount = maxCount;
+            }
+
+            int minX = Math.Max(0, CurrentLocation.X - 2);
+            int maxX = Math.Min(CurrentMap.Width - 1, CurrentLocation.X + 2);
+            int minY = Math.Max(0, CurrentLocation.Y - 2);
+            int maxY = Math.Min(CurrentMap.Height - 1, CurrentLocation.Y + 2);
+
+            List<Point> locations = new List<Point>(24);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (x == CurrentLocation.X && y == CurrentLocation.Y)
+                        continue;
+
+                    Cell cell = CurrentMap.GetCell(x, y);
+
+                    if (!cell.Valid || cell.Objects != null && cell.Objects.Count > 0)
+                        continue;
+
+                    locations.Add(new Point(x, y));
+                }
+            }
+
+            if (locations.Count == 0)
+                return false;
+
+            int actualCount = Math.Min(spawnCount, locations.Count);
+            int spawnedCount = 0;
+
+            for (int i = 0; i < actualCount; i++)
+            {
+                int index = Envir.Random.Next(locations.Count);
+                Point location = locations[index];
+
+                locations[index] = locations[locations.Count - 1];
+                locations.RemoveAt(locations.Count - 1);
+
+                MonsterObject mob = GetMonster(info);
+
+                if (mob == null)
+                    continue;
+
+                mob.Spawn(CurrentMap, location);
+                SlaveList.Add(mob);
+                spawnedCount++;
+            }
+
+            return spawnedCount > 0;
+        }
+
+        protected virtual bool TargetAreaAttack(Spell spell, int damage, int areaSize, int delay, int duration, int tickSpeed, DefenceType defenceType)
+        {
+            if (CurrentMap == null || damage <= 0 || delay < 0 || duration <= 0 || tickSpeed <= 0)
+                return false;
+
+            int radius;
+
+            switch (areaSize)
+            {
+                case 1:
+                    radius = 0;
+                    break;
+                case 3:
+                    radius = 1;
+                    break;
+                case 5:
+                    radius = 2;
+                    break;
+                default:
+                    return false;
+            }
+
+            List<MapObject> targets = FindAllTargets(Info.ViewRange, CurrentLocation);
+
+            if (targets == null || targets.Count == 0)
+                return false;
+
+            MapObject target = targets[Envir.Random.Next(targets.Count)];
+
+            if (target == null || target.Dead || target.CurrentMap != CurrentMap)
+                return false;
+
+            Point location = target.CurrentLocation;
+            long time = Envir.Time;
+            long startTime = time + delay;
+            long expireTime = startTime + duration;
+            int count = 0;
+
+            for (int y = location.Y - radius; y <= location.Y + radius; y++)
+            {
+                if (y < 0 || y >= CurrentMap.Height)
+                    continue;
+
+                for (int x = location.X - radius; x <= location.X + radius; x++)
+                {
+                    if (x < 0 || x >= CurrentMap.Width)
+                        continue;
+
+                    if (x == CurrentLocation.X && y == CurrentLocation.Y)
+                        continue;
+
+                    Cell cell = CurrentMap.GetCell(x, y);
+
+                    if (!cell.Valid)
+                        continue;
+
+                    SpellObject ob = new SpellObject()
+                    {
+                        Spell = spell,
+                        Value = damage,
+                        DefenceType = defenceType,
+                        StartTime = startTime,
+                        ExpireTime = expireTime,
+                        TickSpeed = tickSpeed,
+                        CurrentLocation = new Point(x, y),
+                        CastLocation = location,
+                        Show = x == location.X && y == location.Y,
+                        CurrentMap = CurrentMap,
+                        Caster = this
+                    };
+
+                    CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Spawn, startTime, ob));
+                    count++;
+                }
+            }
+
+            return count > 0;
         }
 
         protected virtual void FullmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility, int pushDistance = -1, int distance = 1)

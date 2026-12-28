@@ -1,4 +1,4 @@
-﻿using Client.MirGraphics;
+using Client.MirGraphics;          
 using Client.MirScenes;
 using Client.MirSounds;
 using S = ServerPackets;
@@ -194,6 +194,17 @@ namespace Client.MirObjects
                 case Monster.AngryBird:
                 case Monster.Foxey:
                 case Monster.MedicalRat:
+                case Monster.BabyTiger:
+                case Monster.JarDragon:
+                case Monster.DancingSnake:
+                case Monster.Nezha:
+                case Monster.FrostGiant:
+                case Monster.RedDragon:
+                case Monster.GoldDragon:
+                case Monster.GreenDragon:
+                case Monster.WhiteTiger:
+                case Monster.VermilionBird:
+                case Monster.BlackTortoisePet:
                     BodyLibrary = Libraries.Pets[((ushort)BaseImage) - 10000];
                     break;
                 case Monster.HellBomb1:
@@ -343,13 +354,24 @@ namespace Client.MirObjects
         public override void Process()
         {
             bool update = CMain.Time >= NextMotion || GameScene.CanMove;
-            SkipFrames = ActionFeed.Count > 1;
+            //变身类动画(神兽起立/趴下、祖玛苏醒等)禁止快进, 保证按帧间隔完整播放
+            SkipFrames = ActionFeed.Count > 1 && CurrentAction != MirAction.Show && CurrentAction != MirAction.Hide;
 
             ProcessFrames();
 
             if (Frame == null)
             {
-                DrawFrame = 0;
+                //fallback: action has no frames in this lib (e.g. plant monsters without walking frames) - show the standing frame instead of ghost frame 0
+                Frame standBy = null;
+                if (Frames != null && Frames.TryGetValue(MirAction.Standing, out standBy) && standBy != null)
+                {
+                    int fi = Math.Min(FrameIndex, Math.Max(0, standBy.Count - 1));
+                    DrawFrame = standBy.Start + (standBy.OffSet * (byte)Direction) + fi;
+                }
+                else
+                {
+                    DrawFrame = 0;
+                }
                 DrawWingFrame = 0;
             }
             else
@@ -499,6 +521,17 @@ namespace Client.MirObjects
                 case Monster.AngryBird:
                 case Monster.Foxey:
                 case Monster.MedicalRat:
+                case Monster.BabyTiger:
+                case Monster.JarDragon:
+                case Monster.DancingSnake:
+                case Monster.Nezha:
+                case Monster.FrostGiant:
+                case Monster.RedDragon:
+                case Monster.GoldDragon:
+                case Monster.GreenDragon:
+                case Monster.WhiteTiger:
+                case Monster.VermilionBird:
+                case Monster.BlackTortoisePet:
                     BodyLibrary = Libraries.Pets[((ushort)BaseImage) - 10000];
                     break;
             }
@@ -782,6 +815,12 @@ namespace Client.MirObjects
                             case Monster.HoodedSummoner:
                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HoodedSummoner], 352, 12, 12 * Frame.Interval, this));
                                 break;
+                            case Monster.Mon621N:
+                                Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon621N], 490 + (int)Direction * 10, 10, Frame.Count * Frame.Interval, this) { Blend = true });
+                                break;
+                            case Monster.Mon622N:
+                                Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon622N], 593 + (int)Direction * 20, 20, Frame.Count * Frame.Interval, this) { Blend = true });
+                                break;
                         }
                         break;
                     case MirAction.Attack2:
@@ -847,6 +886,9 @@ namespace Client.MirObjects
                             case Monster.HoodedSummoner:
                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HoodedSummoner], 364, 10, 10 * Frame.Interval, this));
                                 break;
+                            case Monster.Mon637B:
+                                Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon637B], 1228, 4, 4 * 200, this) { DrawBehind = true, Blend = false });
+                                break;
                         }
 
                         if ((ushort)BaseImage >= 10000)
@@ -902,6 +944,10 @@ namespace Client.MirObjects
                         break;
                     case MirAction.AttackRange1:
                         PlayRangeSound();
+                        //道士宠物(月灵117/风灵615/幻灵616): 出手即播攻击音——原特效case挂在FrameIndex==4分支,
+                        //动画帧推进达不到时永不触发=弹道无声根因
+                        if (BaseImage == Monster.HolyDeva || (ushort)BaseImage == 615 || (ushort)BaseImage == 616)
+                            SoundManager.PlaySound(BaseSound + 6);
                         TargetID = (uint)action.Params[0];
                         CurrentActionLevel = (byte)action.Params[4];
                         switch (BaseImage)
@@ -999,6 +1045,9 @@ namespace Client.MirObjects
                                 break;
                             case Monster.WizardScroll:
                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.WizardScroll], 296, 4, 4 * Frame.Interval, this));
+                                break;
+                            case Monster.Mon621N:
+                                Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon621N], 620, 12, 12 * 120, this) { Blend = true });
                                 break;
                         }
                         break;
@@ -1390,6 +1439,8 @@ namespace Client.MirObjects
                                     Stoned = false;
                                     break;
                                 case Monster.Shinsu:
+                                    // 079库Show帧实际位于350-429(8方向x10帧, 已解析验证非空白)
+                                    // 起立动画播完后切换080战斗形态
                                     BodyLibrary = Libraries.Monsters[(ushort)Monster.Shinsu1];
                                     BaseImage = Monster.Shinsu1;
                                     BaseSound = (ushort)BaseImage * 10;
@@ -1609,6 +1660,7 @@ namespace Client.MirObjects
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.LeftGuard], 272 + (int)Direction * 3, 3, 3 * Frame.Interval, this));
                                                 break;
                                             case Monster.Shinsu1:
+                                                // 原版: 变身形态近战挥击特效(224+方向x6)
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Shinsu1], 224 + (int)Direction * 6, 6, 6 * Frame.Interval, this));
                                                 break;
                                             case Monster.DeathCrawler:
@@ -1666,6 +1718,10 @@ namespace Client.MirObjects
                                     {
                                         switch (BaseImage)
                                         {
+                                            case Monster.ChieftainSword:   // 阳龙王普攻：金剑气弹道(752~863 16向×7帧)
+                                                if (MapControl.GetObject(TargetID) != null)
+                                                    CreateProjectile(752, Libraries.Monsters[(ushort)Monster.ChieftainSword], true, 7, 50, 0, direction16: true);
+                                                break;
                                             case Monster.GeneralMeowMeow:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GeneralMeowMeow], 416 + (int)Direction * 5, 5, 5 * Frame.Interval, this));
                                                 break;
@@ -1957,6 +2013,13 @@ namespace Client.MirObjects
                                     {
                                         switch (BaseImage)
                                         {
+                                            case Monster.ChieftainSword:   // 阳龙王烈风击：月牙冲击波(1186~1195)画目标
+                                                {
+                                                    MapObject yyob = MapControl.GetObject(TargetID);
+                                                    if (yyob != null)
+                                                        yyob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ChieftainSword], 1186, 10, 1000, yyob) { Blend = true });
+                                                }
+                                                break;
                                             // Sanjian
                                             case Monster.GlacierSnail:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GlacierSnail], 344 + (int)Direction * 5, 5, 5 * Frame.Interval, this));
@@ -2216,6 +2279,9 @@ namespace Client.MirObjects
                                 case 4:
                                     switch (BaseImage)
                                     {
+                                        case Monster.ChieftainSword:   // 阳龙王狂暴剑法(1348~1354)挂自身
+                                            Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ChieftainSword], 1348, 7, 700, this) { Blend = true });
+                                            break;
                                         case Monster.OlympicFlame:
                                             if (TrackableEffect.GetOwnerEffectID(this.ObjectID, "CreatureSmoke") < 0)
                                                 Effects.Add(new TrackableEffect(new Effect(Libraries.Pets[((ushort)BaseImage) - 10000], 256, 3, 1000, this), "CreatureSmoke"));
@@ -2324,6 +2390,13 @@ namespace Client.MirObjects
                                 case 3:
                                     switch (BaseImage)
                                     {
+                                        case Monster.ChieftainSword:   // 阳龙王技能命中：蓝色爆炸(1170~1185)画目标
+                                            {
+                                                MapObject yyob = MapControl.GetObject(TargetID);
+                                                if (yyob != null)
+                                                    yyob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ChieftainSword], 1170, 16, 1200, yyob) { Blend = true });
+                                            }
+                                            break;
                                         case Monster.SnowWolfKing:
                                             Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.SnowWolfKing], 581 + (int)Direction * 3, 3, 3 * Frame.Interval, this));
                                             break;
@@ -2441,6 +2514,48 @@ namespace Client.MirObjects
                                             case Monster.HornedCommander:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 872 + (int)Direction * 7, 7, 7 * Frame.Interval, this));
                                                 break;
+                                            case Monster.Mon621N:
+                                                ob = MapControl.GetObject(TargetID);
+                                                if (ob != null)
+                                                {
+                                                    ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon621N], 640, 20, 600, ob) { Blend = true, DrawBehind = true });
+                                                }
+                                                break;
+                                            case Monster.Mon624B:
+                                                ob = MapControl.GetObject(TargetID);
+
+                                                if (ob == null)
+                                                    break;
+
+                                                ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon624B], 536, 7, 800, ob));
+
+                                                if (CMain.Random.Next(100) < 50)
+                                                {
+                                                    ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon624B], 543, 8, 600, ob));
+
+                                                    if (CMain.Random.Next(100) < 10)
+                                                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon624B], 551, 8, 900, ob) { Blend = true });
+                                                }
+                                                break;
+                                            case Monster.Mon627P:
+                                                ob = MapControl.GetObject(TargetID);
+                                                if (ob != null)
+                                                {
+                                                    ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon627P], 546, 10, 1200, ob, CMain.Time + 600, false) { Blend = true });
+                                                }
+                                                break;
+                                            case Monster.Mon637B:
+                                                missile = CreateProjectile(1305, Libraries.Monsters[(ushort)Monster.Mon637B], true, 5, 50, -5);
+
+                                                if (missile.Target != null)
+                                                {
+                                                    missile.Complete += (o, e) =>
+                                                    {
+                                                        if (missile.Target.CurrentAction == MirAction.Dead) return;
+                                                        missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Mon637B], 1318, 8, 600, missile.Target) { DrawBehind = true, Blend = false });
+                                                    };
+                                                }
+                                                break;
                                         }
                                         break;
                                     }
@@ -2521,6 +2636,24 @@ namespace Client.MirObjects
                                     {
                                         switch (BaseImage)
                                         {
+                                            // [AI-Claude] 风灵(615): 弹道520-597(8方向x8帧) + 命中5x5绽放710-727(18帧512x512)
+                                            // 帧号来自 kehux\Data\Monster\615.Lib 实际扫描(与参考2库版本不同不可照抄)
+                                            case (Monster)615:
+                                                missile = CreateProjectile(520, Libraries.Monsters[615], true, 8, 50, 0, direction16: false);
+                                                if (missile.Target != null)
+                                                {
+                                                    missile.Complete += (o, e) =>
+                                                    {
+                                                        if (missile.Target.CurrentAction == MirAction.Dead) return;
+                                                        missile.Target.Effects.Add(new Effect(Libraries.Monsters[615], 710, 18, 900, missile.Target) { Blend = true, DrawBehind = true });
+                                                    };
+                                                }
+                                                break;
+                                            // [AI-Claude] 幻灵(616): 自身7x7攻击绽放 350-365(16帧512x512)
+                                            // (库帧表Eff层370-379引擎不自动播 须专属case)
+                                            case (Monster)616:
+                                                Effects.Add(new Effect(Libraries.Monsters[616], 350, 16, 1600, this) { Blend = true });
+                                                break;
                                             // Sanjian
                                             case Monster.FurbolgArcher:
                                                 if (MapControl.GetObject(TargetID) != null)
@@ -3039,6 +3172,11 @@ namespace Client.MirObjects
                                                     }
                                                 }
                                                 break;
+
+                                            case Monster.ChieftainSword:   // 阳龙正气功波：地面火墙(992~1001)画自身周围(此区域=远程动作帧处理)
+                                                MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ChieftainSword], 992, 10, 1000, CurrentLocation, CMain.Time) { Blend = true });
+                                                break;
+
                                             case Monster.ManTree:
                                                 ob = MapControl.GetObject(TargetID);
                                                 if (ob != null)
@@ -3129,11 +3267,15 @@ namespace Client.MirObjects
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.AssassinScroll], 299, 8, 800, ob));
                                                 }
                                                 break;
-                                            case Monster.TaoistScroll:
-                                                ob = MapControl.GetObject(TargetID);
-                                                if (ob != null)
+                                            case Monster.TaoistScroll: // [AI-Claude] 415模型(含召唤上古神谕宠物): 弹道236-259(8方向x3帧) + 命中绽放272-291(20帧) 旧帧号299已越界废弃
+                                                missile = CreateProjectile(236, Libraries.Monsters[(ushort)Monster.TaoistScroll], true, 3, 80, 0, direction16: false);
+                                                if (missile.Target != null)
                                                 {
-                                                    ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TaoistScroll], 272, 10, 1000, ob) { Blend = true });
+                                                    missile.Complete += (o, e) =>
+                                                    {
+                                                        if (missile.Target.CurrentAction == MirAction.Dead) return;
+                                                        missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TaoistScroll], 272, 20, 1800, missile.Target) { Blend = true });
+                                                    };
                                                 }
                                                 break;
                                             case Monster.WarriorScroll:
@@ -5591,6 +5733,119 @@ namespace Client.MirObjects
                         }
                         break;
                     }
+
+                //korean wdragon coast monster effect layers
+                case Monster.Mon624B:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Attack2:
+                            Libraries.Monsters[(ushort)Monster.Mon624B].DrawBlend((463 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Attack3:
+                            Libraries.Monsters[(ushort)Monster.Mon624B].DrawBlend((559 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon626N:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Lunge:
+                            Libraries.Monsters[(ushort)Monster.Mon626N].DrawBlend((494 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon627P:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Attack1:
+                            Libraries.Monsters[(ushort)Monster.Mon627P].DrawBlend((395 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.AttackRange1:
+                            Libraries.Monsters[(ushort)Monster.Mon627P].DrawBlend((466 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon637B:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Standing:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((635 + FrameIndex + (int)Direction * 6), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Attack1:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((683 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((1075 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Attack2:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((747 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((1145 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.AttackRange1:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((827 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((1241 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.AttackRange2:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((891 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((1333 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Struck:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((971 + FrameIndex + (int)Direction * 3), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Die:
+                            Libraries.Monsters[(ushort)Monster.Mon637B].DrawBlend((995 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon643T:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Die:
+                            Libraries.Monsters[(ushort)Monster.Mon643T].DrawBlend((152 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon645T:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Die:
+                            Libraries.Monsters[(ushort)Monster.Mon645T].DrawBlend((136 + FrameIndex + (int)Direction * 11), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon648N:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Attack1:
+                            Libraries.Monsters[(ushort)Monster.Mon648N].DrawBlend((296 + FrameIndex + (int)Direction * 8), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon622N:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Attack2:
+                            Libraries.Monsters[(ushort)Monster.Mon622N].DrawBlend((790 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon622N].DrawBlend((880 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Attack3:
+                            Libraries.Monsters[(ushort)Monster.Mon622N].DrawBlend((970 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            Libraries.Monsters[(ushort)Monster.Mon622N].DrawBlend((1150 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
+                case Monster.Mon630P:
+                    switch (CurrentAction)
+                    {
+                        case MirAction.Attack1:
+                            Libraries.Monsters[(ushort)Monster.Mon630P].DrawBlend((396 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Attack2:
+                            Libraries.Monsters[(ushort)Monster.Mon630P].DrawBlend((476 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                        case MirAction.Die:
+                            Libraries.Monsters[(ushort)Monster.Mon630P].DrawBlend((556 + FrameIndex + (int)Direction * 10), DrawLocation, Color.White, true);
+                            break;
+                    }
+                    break;
 
             } //END OF DRAW EFFECTS
         }

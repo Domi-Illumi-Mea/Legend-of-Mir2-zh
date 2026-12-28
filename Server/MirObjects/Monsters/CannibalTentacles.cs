@@ -63,9 +63,10 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected override void HalfmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility)
+        protected override bool HalfmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility)
         {
             MirDirection dir = Functions.PreviousDir(Direction);
+            bool attacked = false;
 
             for (int i = 0; i < 4; i++)
             {
@@ -85,9 +86,11 @@ namespace Server.MirObjects.Monsters
 
                     DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType, true);
                     ActionList.Add(action);
+                    attacked = true;
                     break;
                 }
             }
+            return attacked;
         }
 
         protected override void CompleteAttack(IList<object> data)

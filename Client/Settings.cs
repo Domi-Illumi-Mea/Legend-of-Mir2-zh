@@ -2,7 +2,7 @@ using Client.MirSounds;
 
 namespace Client
 {
-    class Settings
+    class Settings         
     {
         public const long CleanDelay = 600000;
 
@@ -83,7 +83,7 @@ namespace Client
         public static int Resolution = 1024;
         public static bool DebugMode = false;
 
-        //Network
+        //Network         网络 
         public static bool UseConfig = false;
         public static string IPAddress = "127.0.0.1";
         public static int Port = 7000;
@@ -161,13 +161,14 @@ namespace Client
             ExpandedBuffWindow = true,
             ExpandedHeroBuffWindow = true,
             DisplayBodyName = false,
-            NewMove = false;
+            NewMove = false,
+            AutoLogin = true; //自动上号(记住账号时启动自动登录)
 
-        public static string Language = "English";
+        public static string Language = "Chinese";       // 默认中文 
 
         public static int[,] SkillbarLocation = new int[2, 2] { { 0, 0 }, { 216, 0 } };
 
-        //Quests
+        //Quests         
         public static int[] TrackedQuests = new int[5];
 
         //Chat
@@ -192,15 +193,15 @@ namespace Client
             FilterGuildChat = false;
 
 
-        //AutoPatcher
+        //AutoPatcher        自动补丁程序  
         public static bool P_Patcher = true;
-        public static string P_Host = @"http://mirfiles.com/mir2/cmir/patch/";
+        public static string P_Host = @"http://127.0.0.1/mir2/cmir/patch/";           // 补丁服务器地址 默认 http://mirfiles.com/mir2/cmir/patch/
         public static string P_PatchFileName = @"PList.gz";
         public static bool P_NeedLogin = false;
         public static string P_Login = string.Empty;
         public static string P_Password = string.Empty;
         public static string P_ServerName = string.Empty;
-        public static string P_BrowserAddress = "https://www.lomcn.org/mir2-patchsite/";
+        public static string P_BrowserAddress = "";//默认 https://www.lomcn.org/mir2-patchsite/ 置空=登录器不加载网页只显示背景图
         public static string P_Client = Application.StartupPath + "\\";
         public static bool P_AutoStart = false;
         public static int P_Concurrency = 1;
@@ -267,6 +268,7 @@ namespace Client
             DuraView = Reader.ReadBoolean("Game", "DuraWindow", DuraView);
             DisplayBodyName = Reader.ReadBoolean("Game", "DisplayBodyName", DisplayBodyName);
             NewMove = Reader.ReadBoolean("Game", "NewMove", NewMove);
+            AutoLogin = Reader.ReadBoolean("Game", "AutoLogin", AutoLogin);
             Language = Reader.ReadString("Game", "Language", Language);
 
             for (int i = 0; i < SkillbarLocation.Length / 2; i++)
@@ -373,10 +375,11 @@ namespace Client
             Reader.Write("Game", "TargetDead", TargetDead);
             Reader.Write("Game", "HighlightTarget", HighlightTarget);
             Reader.Write("Game", "ExpandedBuffWindow", ExpandedBuffWindow);
-            Reader.Write("Game", "ExpandedHeroBuffWindow", ExpandedBuffWindow);
+            Reader.Write("Game", "ExpandedHeroBuffWindow", ExpandedHeroBuffWindow);
             Reader.Write("Game", "DuraWindow", DuraView);
             Reader.Write("Game", "DisplayBodyName", DisplayBodyName);
             Reader.Write("Game", "NewMove", NewMove);
+            Reader.Write("Game", "AutoLogin", AutoLogin);
             Reader.Write("Game", "Language", Language);
 
             for (int i = 0; i < SkillbarLocation.Length / 2; i++)

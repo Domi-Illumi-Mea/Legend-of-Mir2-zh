@@ -58,6 +58,13 @@ namespace Launcher
         {
             try
             {
+                //补丁服务器未配置或格式无效(如 #/ 或留空)时直接跳过补丁检查,不弹错误框,直接可进游戏
+                if (!Uri.IsWellFormedUriString(Settings.P_Host, UriKind.Absolute))
+                {
+                    Completed = true;
+                    return;
+                }
+
                 GetOldFileList();
 
                 if (OldList.Count == 0)
