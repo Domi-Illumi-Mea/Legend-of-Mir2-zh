@@ -56,7 +56,7 @@ namespace Server.MirObjects
 
             UserMagic magic;
             magic = GetMagic(Spell.SlashingBurst);
-            if (CanUseMagic(magic))
+            if (CanUseMagic(magic) && TargetDistance ==1)
             {
                 BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
                 return;

@@ -842,6 +842,8 @@ namespace Server.MirObjects
                         Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) && !player.Dead)
                     {
                         player.GainExp((uint)((float)expPoint * partyExpRate[nearCount - 1] * (float)player.Level / (float)sumLevel));
+                        if(!player.Hero.Dead)
+                            player.Hero.GainExp((uint)((float)expPoint * partyExpRate[nearCount - 1] * (float)player.Hero.Level / (float)sumLevel));
                     }
                 }
             }
