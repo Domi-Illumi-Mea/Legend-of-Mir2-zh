@@ -6050,10 +6050,10 @@ namespace Server.MirObjects
                             }
                             break;
                         case 6: //草莓棉花糖                       
-                            ChangeHP(Convert.ToInt32(Stats[Stat.HP] * 0.2));
+                            ChangeHP(Convert.ToInt32(Stats[Stat.HP] * 0.25));
                             break;
                         case 7: //蓝莓棉花糖
-                            ChangeMP(Convert.ToInt32(Stats[Stat.MP] * 0.2));
+                            ChangeMP(Convert.ToInt32(Stats[Stat.MP] * 0.25));
                             break;
                     }
                     break;
