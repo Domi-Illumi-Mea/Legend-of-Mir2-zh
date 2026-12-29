@@ -9186,7 +9186,14 @@ namespace Server.MirObjects
         public void DamageItem(UserItem item, int amount, bool isChanged = false)
         {
             if (item == null || item.CurrentDura == 0 || item.Info.Type == ItemType.Amulet) return;
-            if ((item.WeddingRing == Info.Married) && (Info.Equipment[(int)EquipmentSlot.RingL].UniqueID == item.UniqueID)) return;
+            if ((item.WeddingRing == Info.Married) && Info.Equipment[(int)EquipmentSlot.RingL]!=null &&
+                (Info.Equipment[(int)EquipmentSlot.RingL].UniqueID == item.UniqueID)) return;
+            //持久火把
+            if (Info.Equipment[(int)EquipmentSlot.Torch]!=null&&Info.Equipment[(int)EquipmentSlot.Torch].Info.Name.Contains("持久火把"))
+            {
+                if(item.Info.Index < 1996 || item.Info.Index > 1998)
+                return; 
+            }
             if (item.GetTotal(Stat.Strong) > 0) amount = Math.Max(1, amount - item.GetTotal(Stat.Strong));
             item.CurrentDura = (ushort)Math.Max(ushort.MinValue, item.CurrentDura - amount);
             item.DuraChanged = true;
