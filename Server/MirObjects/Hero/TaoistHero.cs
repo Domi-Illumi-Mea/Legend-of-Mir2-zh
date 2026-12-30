@@ -7,6 +7,7 @@ namespace Server.MirObjects
         public TaoistHero(CharacterInfo info, PlayerObject owner) : base(info, owner) { }
         private long PurifyBlockTime;
         private uint PurifyBlockTargetID;
+        public int TargetSurroundedCount;
         protected override bool InAttackRange()
         {
             if (Target.CurrentMap != CurrentMap) return false;
@@ -110,7 +111,7 @@ namespace Server.MirObjects
             if (Target == null || Target.Dead) return;
             TargetDistance = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation);
             if (!CanCast) return;
-
+            TargetSurroundedCount = FindAllTargets(1, Target.CurrentLocation).Count;
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             UserMagic magic;
             UserItem amuletItem = GetAmulet(1);
@@ -145,25 +146,30 @@ namespace Server.MirObjects
                     }
                 }
 
-                magic = GetMagic(Spell.SoulFireBall);
-                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
+                if (TargetSurroundedCount > 1)
                 {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
+                    magic = GetMagic(Spell.PoisonCloud);
+                    if (CanUseMagic(magic) && amuletItem != null && poisonItem != null && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
                 }
-
-                magic = GetMagic(Spell.Plague);
-                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
+                else
                 {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
-                }
+                    magic = GetMagic(Spell.SoulFireBall);
+                    if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
 
-                magic = GetMagic(Spell.PoisonCloud);
-                if (CanUseMagic(magic) && amuletItem != null && poisonItem != null && HasSightOf(Target))
-                {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
+                    magic = GetMagic(Spell.Plague);
+                    if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }                   
                 }
             }
         }

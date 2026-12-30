@@ -9,6 +9,7 @@ namespace Server.MirObjects
     {
         public ArcherHero(CharacterInfo info, PlayerObject owner) : base(info, owner) { }
 
+        public int TargetSurroundedCount;
         private static Point GetAdjacentPoint(Point currentLocation, Point targetLocation, Point playerLocation)
         {
             int deltaX = targetLocation.X - currentLocation.X;
@@ -82,6 +83,7 @@ namespace Server.MirObjects
             TargetDistance = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation);
             if (!HasRangedSpell) return;
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
+            TargetSurroundedCount = FindAllTargets(1, Target.CurrentLocation).Count;
             UserMagic magic;
 
             if (InAttackRange())
@@ -99,25 +101,43 @@ namespace Server.MirObjects
                     }
                 }
 
-                magic = GetMagic(Spell.ElementalShot);
-                if (CanUseMagic(magic))
+                if (TargetSurroundedCount > 1)
                 {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
+                    magic = GetMagic(Spell.DelayedExplosion);
+                    if (CanUseMagic(magic) && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
+                    magic = GetMagic(Spell.DelayedExplosionRare);
+                    if (CanUseMagic(magic) && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
                 }
-
-                magic = GetMagic(Spell.StraightShot);
-                if (CanUseMagic(magic) && HasSightOf(Target))
+                else
                 {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
-                }
+                    magic = GetMagic(Spell.ElementalShot);
+                    if (CanUseMagic(magic))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
 
-                magic = GetMagic(Spell.CrippleShot);
-                if (CanUseMagic(magic) && HasSightOf(Target))
-                {
-                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                    return;
+                    magic = GetMagic(Spell.StraightShot);
+                    if (CanUseMagic(magic) && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
+
+                    magic = GetMagic(Spell.CrippleShot);
+                    if (CanUseMagic(magic) && HasSightOf(Target))
+                    {
+                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                        return;
+                    }
                 }
 
                 return;
