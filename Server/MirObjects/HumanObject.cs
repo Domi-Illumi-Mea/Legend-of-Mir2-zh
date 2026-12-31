@@ -5777,11 +5777,11 @@ namespace Server.MirObjects
             if (target == null || target.Node == null || !target.IsFriendlyTarget(this)) target = this; //offical is only party target
 
             int duration = 30 + 50 * magic.Level;
-            int power = magic.GetPower(GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]));
+            int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
 
-            int chance = (10 - (Stats[Stat.Luck] / 3 + magic.Level + 1));
+            int chance = (10 - (Stats[Stat.Luck]/2 + magic.Level + 1));
 
-            if (chance < 2) chance = 2;
+            if (chance < 1) chance = 1;
 
             var stats = new Stats
             {
@@ -5813,7 +5813,7 @@ namespace Server.MirObjects
             if (item == null) return;
 
             int expiretime = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]) * 4 + (magic.Level + 1) * 50;
-            int value = Stats[Stat.MaxSC] >= 5 ? Math.Min(8, Stats[Stat.MaxSC] / 5) : 1;
+            int value = Stats[Stat.MaxSC]/5;
 
             switch (target.Race)
             {
@@ -5977,7 +5977,7 @@ namespace Server.MirObjects
         }
         private void ProtectionField(UserMagic magic)
         {
-            int duration = 45 + (15 * magic.Level);
+            int duration = 45 + (30 * magic.Level);
             int addValue = (int)Math.Round(Stats[Stat.MaxAC] * (0.2 + (0.03 * magic.Level)));
 
             AddBuff(BuffType.ProtectionField, this, Settings.Second * duration, new Stats { [Stat.MaxAC] = addValue, [Stat.MinAC] = addValue });
@@ -5987,7 +5987,7 @@ namespace Server.MirObjects
         private void Rage(UserMagic magic)
         {
 
-            int duration = 18 + (6 * magic.Level);
+            int duration = 45 + (30 * magic.Level);
             int addValue = (int)Math.Round(Stats[Stat.MaxDC] * (0.12 + (0.03 * magic.Level)));
 
             AddBuff(BuffType.Rage, this, Settings.Second * duration, new Stats { [Stat.MaxDC] = addValue, [Stat.MinDC] = addValue });
