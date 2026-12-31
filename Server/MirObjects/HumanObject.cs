@@ -3564,7 +3564,8 @@ namespace Server.MirObjects
 
             if (spell == Spell.Plague)
             {
-                cost = Stats[Stat.MaxSC] + Stats[Stat.MinSC];
+                cost = Stats[Stat.MaxSC];
+                 //   + Stats[Stat.MinSC];
             }
 
             return cost;
@@ -5791,6 +5792,7 @@ namespace Server.MirObjects
             switch (target.Race)
             {
                 case ObjectType.Player:
+                case ObjectType.Hero:
                     //Only targets
                     if (target.IsFriendlyTarget(this))
                     {

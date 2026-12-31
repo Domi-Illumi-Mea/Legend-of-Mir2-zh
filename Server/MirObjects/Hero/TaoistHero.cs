@@ -148,6 +148,7 @@ namespace Server.MirObjects
 
                 if (TargetSurroundedCount > 1)
                 {
+                    poisonItem = GetPoison(5, 1);
                     magic = GetMagic(Spell.PoisonCloud);
                     if (CanUseMagic(magic) && amuletItem != null && poisonItem != null && HasSightOf(Target))
                     {
@@ -155,22 +156,19 @@ namespace Server.MirObjects
                         return;
                     }
                 }
-                else
+                magic = GetMagic(Spell.SoulFireBall);
+                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
                 {
-                    magic = GetMagic(Spell.SoulFireBall);
-                    if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
-                    {
-                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                        return;
-                    }
-
-                    magic = GetMagic(Spell.Plague);
-                    if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
-                    {
-                        BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
-                        return;
-                    }                   
+                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                    return;
                 }
+
+                magic = GetMagic(Spell.Plague);
+                if (CanUseMagic(magic) && amuletItem != null && HasSightOf(Target))
+                {
+                    BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
+                    return;
+                }                   
             }
         }
 
