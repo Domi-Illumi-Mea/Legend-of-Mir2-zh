@@ -1147,7 +1147,7 @@ namespace Server.MirEnvir
                                         {
                                             var stats = new Stats
                                             {
-                                                [type == BuffType.SoulShield ? Stat.MaxMAC : Stat.MaxAC] = target.Level / 7 + 4
+                                                [type == BuffType.SoulShield ? Stat.MaxMAC : Stat.MaxAC] = target.Level / 7 + player.Stats[Stat.MaxSC] / 5
                                             };
 
                                             target.AddBuff(type, player, Settings.Second * value, stats);
@@ -1752,15 +1752,15 @@ namespace Server.MirEnvir
 
                                             //幽灵盾+神圣战甲(按目标等级)
                                             target.AddBuff(BuffType.SoulShield, player, Settings.Second * value,
-                                                new Stats { [Stat.MaxMAC] = target.Level / 7 + 4 });
+                                                new Stats { [Stat.MaxMAC] = target.Level / 7 + player.Stats[Stat.MaxSC] / 5 });
                                             target.AddBuff(BuffType.BlessedArmour, player, Settings.Second * value,
-                                                new Stats { [Stat.MaxAC] = target.Level / 7 + 4 });
+                                                new Stats { [Stat.MaxAC] = target.Level / 7 + player.Stats[Stat.MaxSC] / 5 });
 
                                             //无极真气(按目标职业, 数值=施法者SC)
-                                            int wxChance = 10 - (player.Stats[Stat.Luck] / 3 + magic.Level + 1);
-                                            if (wxChance < 2) wxChance = 2;
+                                            int wxChance = 10 - (player.Stats[Stat.Luck] / 2 + magic.Level + 1);
+                                            if (wxChance < 1) wxChance = 1;
 
-                                            int wxUE = player.Stats[Stat.MaxSC] >= 5 ? Math.Min(8, player.Stats[Stat.MaxSC] / 5) : 1;
+                                            int wxUE = player.Stats[Stat.MaxSC]/5;
                                             Stats wxStatsUE = new Stats();
                                             HumanObject wxHuman = target as HumanObject;
                                             if (wxHuman == null || wxHuman.Class == MirClass.Warrior || wxHuman.Class == MirClass.Assassin)

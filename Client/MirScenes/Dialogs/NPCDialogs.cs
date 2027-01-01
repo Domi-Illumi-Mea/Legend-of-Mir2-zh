@@ -2202,7 +2202,7 @@ namespace Client.MirScenes.Dialogs
                 for (int j = 3; j < 5; j++)
                 {
                     if (Items[j] == null) continue;
-                    if (Items[i].Info.Name == Items[j].Info.Name &&
+                    if (Items[i].Info.Grade == Items[j].Info.Grade &&
                         Items[i].Count <= Items[j].Count)
                         equal++;
                 }
@@ -2215,13 +2215,12 @@ namespace Client.MirScenes.Dialogs
             if (CheckNeedMaterials())
             {
                 AwakeType type = getAwakeType(SelectAwakeType.Items[SelectAwakeType.SelectedIndex]);
-
                 if (type != AwakeType.None)
                 {
                     Network.Enqueue(new C.Awakening { UniqueID = Items[0].UniqueID, Type = type });
                     MapControl.AwakeningAction = true;
                 }
-            }
+           }
         }
 
         public override void Hide()
